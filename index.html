@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirSense — Air Quality Prediction & Pollution Classification</title>
+  <meta name="description" content="End-to-end machine learning pipeline analyzing and predicting air pollution across India using PM2.5, NO₂, Ozone, CO and more." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand">
+    <span class="brand-icon">🌬️</span>
+    <span class="brand-text">AirSense</span>
+  </div>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#hero"       class="nav-link active" data-section="hero">Home</a></li>
+    <li><a href="#overview"   class="nav-link" data-section="overview">Dataset</a></li>
+    <li><a href="#eda"        class="nav-link" data-section="eda">EDA</a></li>
+    <li><a href="#regression" class="nav-link" data-section="regression">Regression</a></li>
+    <li><a href="#classify"   class="nav-link" data-section="classify">Classify</a></li>
+    <li><a href="#clustering" class="nav-link" data-section="clustering">Clusters</a></li>
+    <li><a href="#models"     class="nav-link" data-section="models">Models</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero" id="hero">
+  <div class="hero-bg">
+    <div class="sun"></div>
+    <div class="sun-rays"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="cloud c4"></div>
+    <div class="haze"></div>
+    <div class="particle" style="--x:10%;--y:30%;--s:3px;--d:7s;"></div>
+    <div class="particle" style="--x:30%;--y:65%;--s:4px;--d:10s;"></div>
+    <div class="particle" style="--x:55%;--y:40%;--s:3px;--d:8s;"></div>
+    <div class="particle" style="--x:80%;--y:75%;--s:4px;--d:12s;"></div>
+    <div class="particle" style="--x:65%;--y:20%;--s:3px;--d:9s;"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Machine Learning Project · Oct 2025
+    </div>
+    <h1 class="hero-title">
+      Air Quality<br/>
+      <span class="gradient-text">Prediction &amp;</span><br/>
+      Pollution Classification
+    </h1>
+    <p class="hero-subtitle">
+      End-to-end ML pipeline analyzing real-world PM2.5, NO₂, Ozone, CO &amp; geographical data
+      across India — featuring regression, classification &amp; clustering models.
+    </p>
+
+    <div class="hero-stats" id="heroStats">
+      <div class="stat-card">
+        <span class="stat-value" id="st-records">—</span>
+        <span class="stat-label">Records</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="st-states">—</span>
+        <span class="stat-label">States</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="st-cities">—</span>
+        <span class="stat-label">Cities</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="st-pollutants">—</span>
+        <span class="stat-label">Pollutants</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value" id="st-stations">—</span>
+        <span class="stat-label">Stations</span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <a href="#eda" class="btn btn-primary">Explore Dashboard</a>
+      <a href="#regression" class="btn btn-ghost">Try Predictor</a>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="aqi-ring" id="aqiRing">
+      <svg viewBox="0 0 200 200" class="ring-svg">
+        <defs>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#38bdf8"/>
+          </linearGradient>
+        </defs>
+        <circle cx="100" cy="100" r="80" class="ring-bg"/>
+        <circle cx="100" cy="100" r="80" class="ring-fill" id="ringFill"/>
+      </svg>
+      <div class="ring-label">
+        <span class="ring-value" id="ringValue">—</span>
+        <span class="ring-unit">μg/m³</span>
+        <span class="ring-text">Avg PM2.5</span>
+      </div>
+    </div>
+    <div class="pollutant-badges" id="pollutantBadges"></div>
+  </div>
+</section>
+
+<!-- ═══════════ DATASET OVERVIEW ═══════════ -->
+<section class="section" id="overview">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Dataset</span>
+      <h2 class="section-title">Data Overview</h2>
+      <p class="section-desc">Real-world air quality readings from CPCB monitoring stations across India.</p>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card glass">
+        <div class="info-icon">📍</div>
+        <h3>Geographical Coverage</h3>
+        <p>32 states · 255 cities · Lat/Lon coordinates for every station</p>
+      </div>
+      <div class="info-card glass">
+        <div class="info-icon">🧪</div>
+        <h3>Pollutants Tracked</h3>
+        <p>PM2.5 · PM10 · NO₂ · CO · SO₂ · Ozone · NH₃</p>
+      </div>
+      <div class="info-card glass">
+        <div class="info-icon">📊</div>
+        <h3>Features</h3>
+        <p>POLLUTANT_MIN · POLLUTANT_MAX · POLLUTANT_AVG · LAST_UPDATE</p>
+      </div>
+      <div class="info-card glass">
+        <div class="info-icon">🤖</div>
+        <h3>ML Tasks</h3>
+        <p>Regression · Classification (AQI Category) · Clustering</p>
+      </div>
+    </div>
+
+    <div class="table-wrapper glass">
+      <div class="table-header">
+        <h3>Sample Records</h3>
+        <span class="table-badge" id="previewCount">Loading…</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="previewTable">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ EDA ═══════════ -->
+<section class="section section-alt" id="eda">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Exploratory Data Analysis</span>
+      <h2 class="section-title">Pollution Insights</h2>
+      <p class="section-desc">Trends, distributions, and patterns uncovered from the dataset.</p>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card glass">
+        <h3 class="chart-title">Average Pollutant Levels (μg/m³)</h3>
+        <canvas id="chartPollutants" height="260"></canvas>
+      </div>
+      <div class="chart-card glass">
+        <h3 class="chart-title">AQI Category Distribution</h3>
+        <canvas id="chartCategories" height="260"></canvas>
+      </div>
+      <div class="chart-card glass chart-wide">
+        <h3 class="chart-title">Top 15 States by Avg PM2.5</h3>
+        <canvas id="chartStates" height="260"></canvas>
+      </div>
+      <div class="chart-card glass">
+        <h3 class="chart-title">Top 10 Most Polluted Cities (PM2.5)</h3>
+        <canvas id="chartCities" height="260"></canvas>
+      </div>
+      <div class="chart-card glass">
+        <h3 class="chart-title">Pollutant Min / Max / Avg</h3>
+        <canvas id="chartMinMax" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ REGRESSION ═══════════ -->
+<section class="section" id="regression">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Regression Predictor</span>
+      <h2 class="section-title">Predict Pollutant Average</h2>
+      <p class="section-desc">Trained on Multiple Linear Regression. Enter pollutant readings to forecast the average.</p>
+    </div>
+
+    <div class="predictor-layout">
+      <div class="predictor-form glass">
+        <h3>Input Parameters</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="reg-pollutant">Pollutant Type</label>
+            <select id="reg-pollutant">
+              <option value="0">CO</option>
+              <option value="1">NH3</option>
+              <option value="2">NO2</option>
+              <option value="3">OZONE</option>
+              <option value="4" selected>PM10</option>
+              <option value="5">PM2.5</option>
+              <option value="6">SO2</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reg-min">Min Reading (μg/m³)</label>
+            <input type="number" id="reg-min" value="40" min="0" max="500" />
+          </div>
+          <div class="form-group">
+            <label for="reg-max">Max Reading (μg/m³)</label>
+            <input type="number" id="reg-max" value="120" min="0" max="500" />
+          </div>
+          <div class="form-group">
+            <label for="reg-lat">Latitude</label>
+            <input type="number" id="reg-lat" value="28.61" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label for="reg-lon">Longitude</label>
+            <input type="number" id="reg-lon" value="77.20" step="0.01" />
+          </div>
+        </div>
+        <button class="btn btn-primary full-width" id="btnRegPredict" onclick="runRegression()">
+          🔍 Predict Average
+        </button>
+      </div>
+
+      <div class="predictor-results">
+        <div class="result-card glass" id="regResult" style="display:none">
+          <h3>Predictions</h3>
+          <div class="result-models">
+            <div class="result-model">
+              <span class="model-name">Simple LR</span>
+              <span class="model-value" id="res-slr">—</span>
+              <span class="model-unit">μg/m³</span>
+            </div>
+            <div class="result-model highlight">
+              <span class="model-name">Multiple LR ✦</span>
+              <span class="model-value" id="res-mlr">—</span>
+              <span class="model-unit">μg/m³</span>
+            </div>
+            <div class="result-model">
+              <span class="model-name">Polynomial LR</span>
+              <span class="model-value" id="res-poly">—</span>
+              <span class="model-unit">μg/m³</span>
+            </div>
+          </div>
+          <div class="aqi-result-banner" id="regAqiBanner"></div>
+        </div>
+
+        <div class="metrics-panel glass">
+          <h3>Regression Model Metrics</h3>
+          <table class="metrics-table" id="regMetricsTable">
+            <thead>
+              <tr><th>Model</th><th>MAE</th><th>RMSE</th><th>R²</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CLASSIFICATION ═══════════ -->
+<section class="section section-alt" id="classify">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">AQI Classification</span>
+      <h2 class="section-title">Classify Air Quality</h2>
+      <p class="section-desc">Enter pollutant min/max readings to classify AQI category using multiple models.</p>
+    </div>
+
+    <div class="predictor-layout">
+      <div class="predictor-form glass">
+        <h3>Input Parameters</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="cls-pollutant">Pollutant Type</label>
+            <select id="cls-pollutant">
+              <option value="0">CO</option>
+              <option value="1">NH3</option>
+              <option value="2">NO2</option>
+              <option value="3">OZONE</option>
+              <option value="4">PM10</option>
+              <option value="5" selected>PM2.5</option>
+              <option value="6">SO2</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="cls-min">Min Reading (μg/m³)</label>
+            <input type="number" id="cls-min" value="55" min="0" max="500" />
+          </div>
+          <div class="form-group">
+            <label for="cls-max">Max Reading (μg/m³)</label>
+            <input type="number" id="cls-max" value="130" min="0" max="500" />
+          </div>
+          <div class="form-group">
+            <label for="cls-lat">Latitude</label>
+            <input type="number" id="cls-lat" value="28.61" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label for="cls-lon">Longitude</label>
+            <input type="number" id="cls-lon" value="77.20" step="0.01" />
+          </div>
+        </div>
+        <button class="btn btn-primary full-width" id="btnClsPredict" onclick="runClassification()">
+          🏷️ Classify AQI
+        </button>
+
+        <div class="aqi-legend">
+          <h4>AQI Scale</h4>
+          <div class="aqi-scale">
+            <span class="aqi-chip good">Good</span>
+            <span class="aqi-chip satisfactory">Satisfactory</span>
+            <span class="aqi-chip moderate">Moderate</span>
+            <span class="aqi-chip poor">Poor</span>
+            <span class="aqi-chip very-poor">Very Poor</span>
+            <span class="aqi-chip severe">Severe</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="predictor-results">
+        <div class="result-card glass" id="clsResult" style="display:none">
+          <h3>Classification Results</h3>
+          <div class="cls-main-result" id="clsMainResult"></div>
+          <div class="cls-model-votes" id="clsModelVotes"></div>
+        </div>
+
+        <div class="metrics-panel glass">
+          <h3>Classifier Performance</h3>
+          <table class="metrics-table" id="clsMetricsTable">
+            <thead>
+              <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ CLUSTERING ═══════════ -->
+<section class="section" id="clustering">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Clustering</span>
+      <h2 class="section-title">K-Means &amp; Hierarchical Clusters</h2>
+      <p class="section-desc">Stations grouped into 3 pollution intensity clusters using geographical &amp; pollutant data.</p>
+    </div>
+
+    <div class="cluster-layout">
+      <div class="cluster-chart-wrap glass">
+        <h3 class="chart-title">Cluster Distribution by Pollutant</h3>
+        <canvas id="chartClusters" height="340"></canvas>
+      </div>
+      <div class="cluster-stats glass">
+        <h3>Cluster Summary</h3>
+        <div id="clusterSummary" class="cluster-summary-list"></div>
+        <div class="cluster-info">
+          <p><strong>K-Means</strong> groups stations by geographic location &amp; pollution intensity into 3 distinct zones.</p>
+          <p><strong>Hierarchical (Agglomerative)</strong> builds a bottom-up dendrogram to identify natural pollution clusters.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ MODEL METRICS ═══════════ -->
+<section class="section section-alt" id="models">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Model Evaluation</span>
+      <h2 class="section-title">All Models Performance</h2>
+      <p class="section-desc">Comprehensive evaluation using MAE, RMSE, R², Precision, Recall, F1-Score.</p>
+    </div>
+
+    <div class="model-tabs">
+      <button class="model-tab active" onclick="showModelTab('regression')" id="tab-regression">Regression</button>
+      <button class="model-tab" onclick="showModelTab('classification')" id="tab-classification">Classification</button>
+      <button class="model-tab" onclick="showModelTab('clustering')" id="tab-clustering">Clustering</button>
+    </div>
+
+    <div class="model-content glass" id="modelContent"></div>
+
+    <div class="techniques-grid">
+      <div class="technique-card glass">
+        <div class="tcard-icon">📈</div>
+        <h4>Regression Models</h4>
+        <ul>
+          <li>Simple Linear Regression</li>
+          <li>Multiple Linear Regression</li>
+          <li>Polynomial Regression (deg 2)</li>
+          <li>OLS (statsmodels)</li>
+        </ul>
+      </div>
+      <div class="technique-card glass">
+        <div class="tcard-icon">🏷️</div>
+        <h4>Classification Models</h4>
+        <ul>
+          <li>Logistic Regression</li>
+          <li>Decision Tree</li>
+          <li>Naive Bayes</li>
+          <li>K-Nearest Neighbors</li>
+          <li>Support Vector Machine</li>
+        </ul>
+      </div>
+      <div class="technique-card glass">
+        <div class="tcard-icon">🔵</div>
+        <h4>Clustering Models</h4>
+        <ul>
+          <li>K-Means (k=3)</li>
+          <li>Hierarchical / Agglomerative</li>
+        </ul>
+      </div>
+      <div class="technique-card glass">
+        <div class="tcard-icon">📏</div>
+        <h4>Evaluation Metrics</h4>
+        <ul>
+          <li>MAE, RMSE, R²</li>
+          <li>Precision, Recall, F1-Score</li>
+          <li>Confusion Matrix</li>
+          <li>Accuracy, AUC</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <span class="brand-icon">🌬️</span>
+        <span class="brand-text">AirSense</span>
+      </div>
+      <p class="footer-desc">Air Quality Prediction &amp; Pollution Classification — ML Project</p>
+      <p class="footer-meta">Dataset: CPCB India · 3,005 records · 32 states · 7 pollutants</p>
+    </div>
+    <div class="footer-tech">
+      <span class="tech-badge">scikit-learn</span>
+      <span class="tech-badge">pandas</span>
+      <span class="tech-badge">statsmodels</span>
+      <span class="tech-badge">Chart.js</span>
+      <span class="tech-badge">HTML/CSS/JS</span>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
